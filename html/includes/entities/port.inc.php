@@ -946,13 +946,13 @@ function generate_port_row($port, $vars = [])
     return $string;
 }
 
-function print_port_minigraph($port, $graph_type = 'port_bits', $period = 'day')
+function print_port_minigraph($port, $graph_type = 'port_bits', $period = 'day', $from = NULL, $to = NULL)
 {
     $port['graph_type'] = $graph_type;
 
     $graph_array               = [];
-    $graph_array['to']         = get_time();
-    $graph_array['from']       = get_time($period);
+    $graph_array['to']         = isset($to)   ? $to   : get_time();
+    $graph_array['from']       = isset($from) ? $from : get_time($period);
     $graph_array['id']         = $port['port_id'];
     $graph_array['type']       = $port['graph_type'];
     $graph_array['width']      = 400; //100;

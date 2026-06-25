@@ -117,21 +117,54 @@ print_navbar($navbar);
 unset($navbar);
 
 if ($vars['view'] === 'minigraphs') {
-    $timeperiods = ['-1d', '-1w', '-1m', '-1y'];
-    $from        = '-1d';
+
+    if (isset($vars['timestamp_from']) && is_valid_timestamp($vars['timestamp_from'])) {
+        $vars['from'] = strtotime($vars['timestamp_from']);
+        unset($vars['timestamp_from']);
+    }
+    if (isset($vars['timestamp_to']) && is_valid_timestamp($vars['timestamp_to'])) {
+        $vars['to'] = strtotime($vars['timestamp_to']);
+        unset($vars['timestamp_to']);
+    }
+    if (!is_numeric($vars['from'])) {
+        $vars['from'] = get_time('day');
+    }
+    if (!is_numeric($vars['to'])) {
+        $vars['to'] = get_time();
+    }
+
+    $form = [
+        'type'          => 'rows',
+        'space'         => '5px',
+        'submit_by_key' => true,
+    ];
+    $form['row'][0]['timestamp'] = [
+        'type'    => 'datetime',
+        'grid'    => 10,
+        'grid_xs' => 10,
+        'presets' => true,
+        'min'     => '2007-04-03 16:06:59',
+        'max'     => date('Y-m-d 23:59:59'),
+        'from'    => date('Y-m-d H:i:s', $vars['from']),
+        'to'      => date('Y-m-d H:i:s', $vars['to']),
+    ];
+    $form['row'][0]['update'] = [
+        'type'    => 'submit',
+        'grid'    => 2,
+        'grid_xs' => 2,
+        'right'   => true,
+    ];
+    print_form($form);
+    unset($form);
+
     echo '<div class="row">';
-    unset ($seperator);
 
     $sql   = "SELECT *, `ports`.`port_id` as `port_id`";
     $sql   .= " FROM  `ports`";
-    //$sql   .= " WHERE `device_id` = ? ORDER BY `ifIndex` ASC";
-    //$ports = dbFetchRows($sql, [$device['device_id']]);
-    //r(generate_where_clause('`device_id` = ?', build_ports_where_filter($device, $filters_array)));
     $sql   .= generate_where_clause('`device_id` = ?' , build_ports_where_filter($device, $filters_array)) . " ORDER BY `ifIndex` ASC";
 
     foreach (dbFetchRows($sql, [ $device['device_id'] ]) as $port) {
-
-        print_port_minigraph($port, $graph_type);
+        print_port_minigraph($port, $graph_type, 'day', $vars['from'], $vars['to']);
     }
 
     echo '</div>';
